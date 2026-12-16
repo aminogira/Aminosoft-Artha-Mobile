@@ -12,18 +12,46 @@ if (!fs.existsSync(sdkPath)) {
   process.exit(1)
 }
 
+function readJavacMajorVersion(jdkDir) {
+  const javac = path.join(jdkDir, 'bin', process.platform === 'win32' ? 'javac.exe' : 'javac')
+  if (!fs.existsSync(javac)) return null
+  try {
+    const out = execFileSync(javac, ['-version'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
+    const match = /\b(\d+)\./.exec(out) || /\b(\d+)\b/.exec(out)
+    return match ? Number(match[1]) : null
+  } catch {
+    return null
+  }
+}
+
 function resolveGradleJavaHome() {
+  const home = process.env.HOME || ''
   const candidates = [
     process.env.ARTHA_MOBILE_JAVA_HOME,
     '/usr/lib/jvm/java-21-openjdk-amd64',
     '/usr/lib/jvm/java-1.21.0-openjdk-amd64',
     '/usr/lib/jvm/java-17-openjdk-amd64',
+    home ? path.join(home, 'Applications', 'android-studio', 'jbr') : '',
+    '/opt/android-studio/jbr',
     process.env.JAVA_HOME
   ].filter(Boolean)
-  return candidates.find(dir => fs.existsSync(path.join(dir, 'bin', 'java')))
+  // Gradle 8.11 requires a full JDK (with javac) between Java 17 and Java 23.
+  return candidates.find(dir => {
+    const major = readJavacMajorVersion(dir)
+    return major !== null && major >= 17 && major <= 23
+  })
 }
 
 const javaHome = resolveGradleJavaHome()
+if (!javaHome) {
+  console.error(
+    'A full JDK 17–21 (with javac) is required for Android Gradle 8.11 (Java 25 and JRE-only installs are unsupported).\n' +
+    'Install OpenJDK 21 JDK (leaves your default Java 25 untouched):\n' +
+    '  sudo apt update && sudo apt install -y openjdk-21-jdk\n' +
+    'Or set ARTHA_MOBILE_JAVA_HOME to a JDK 17–21 directory.'
+  )
+  process.exit(1)
+}
 const env = {
   ...process.env,
   ANDROID_HOME: sdkPath,
@@ -45,7 +73,11 @@ execFileSync('npx', ['cap', 'sync', 'android'], { cwd: rootDir, env, stdio: 'inh
 
 const gradleWrapper = path.join(androidDir, process.platform === 'win32' ? 'gradlew.bat' : 'gradlew')
 const task = variant === 'release' ? 'assembleRelease' : 'assembleDebug'
-execFileSync(gradleWrapper, [task], { cwd: androidDir, env, stdio: 'inherit' })
+execFileSync(gradleWrapper, [
+  task,
+  '-Dorg.gradle.internal.http.socketTimeout=120000',
+  '-Dorg.gradle.internal.http.connectionTimeout=120000'
+], { cwd: androidDir, env, stdio: 'inherit' })
 
 const apkSource = variant === 'release'
   ? path.join(androidDir, 'app', 'build', 'outputs', 'apk', 'release', 'app-release-unsigned.apk')

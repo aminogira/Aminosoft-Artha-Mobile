@@ -2,6 +2,7 @@ node_modules/
 release/
 config/production.json
 capacitor.config.json
+www/runtime-config.js
 android/.gradle/
 android/app/build/
 android/build/

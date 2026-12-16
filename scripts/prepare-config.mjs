@@ -22,4 +22,14 @@ if (mode === 'dev') {
 const config = buildCapacitorConfig(origin, { allowDevHttp: mode === 'dev' })
 const outPath = path.join(rootDir, 'capacitor.config.json')
 fs.writeFileSync(outPath, `${JSON.stringify(config, null, 2)}\n`, 'utf8')
-console.log(`Wrote ${path.relative(rootDir, outPath)} -> ${config.server.url}`)
+
+const runtimePath = path.join(rootDir, 'www', 'runtime-config.js')
+const startUrl = config.server.url
+const targetOrigin = new URL(startUrl).origin
+fs.writeFileSync(
+  runtimePath,
+  `window.__ARTHA_MOBILE_ORIGIN__ = ${JSON.stringify(targetOrigin)};\nwindow.__ARTHA_MOBILE_START_URL__ = ${JSON.stringify(startUrl)};\n`,
+  'utf8'
+)
+
+console.log(`Wrote ${path.relative(rootDir, outPath)} -> ${startUrl}`)

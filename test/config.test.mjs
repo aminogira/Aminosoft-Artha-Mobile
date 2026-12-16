@@ -30,4 +30,6 @@ test('allows loopback and Android emulator host only in explicit dev mode', () =
   assert.equal(cfg.server.url, 'http://10.0.2.2:5173/merchant-login/')
   assert.equal(cfg.server.cleartext, true)
   assert.throws(() => validateOrigin('http://example.com:5173', { allowDevHttp: true }))
+  assert.throws(() => validateOrigin('http://10.0.2.2.573', { allowDevHttp: true }), /colon ":"/)
+  assert.throws(() => validateOrigin('http://10.0.2.2.5173', { allowDevHttp: true }), /colon ":"/)
 })
