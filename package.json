@@ -1,0 +1,26 @@
+{
+  "name": "artha-mobile",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Artha Merchant Portal common mobile app (all packages including MedNote)",
+  "author": "Aminosoft",
+  "license": "UNLICENSED",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "prepare:prod": "node scripts/prepare-config.mjs prod",
+    "prepare:dev": "node scripts/prepare-config.mjs dev",
+    "cap:add:android": "npx cap add android",
+    "cap:sync": "npx cap sync android",
+    "dev:sync": "node scripts/prepare-config.mjs dev && npx cap sync android",
+    "build:apk:debug": "node scripts/build-apk.mjs debug",
+    "build:apk:release": "node scripts/build-apk.mjs release"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3"
+  }
+}
