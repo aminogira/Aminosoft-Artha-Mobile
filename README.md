@@ -9,7 +9,7 @@ Standalone Capacitor Android wrapper in `/home/ranga/Projects/Aminosoft/Artha/mo
 ## Prerequisites
 
 - Node.js 24 LTS (`npm`)
-- Java 25 / JDK + Android SDK (defaults to `/home/ranga/Android/Sdk` or `ANDROID_HOME`)
+- JDK 21 (used automatically for Gradle 8.11 via `/usr/lib/jvm/java-21-openjdk-amd64` or `ARTHA_MOBILE_JAVA_HOME`; leaves backend Java 25 untouched) + Android SDK (defaults to `/home/ranga/Android/Sdk` or `ANDROID_HOME`)
 
 ## Setup & Tests
 

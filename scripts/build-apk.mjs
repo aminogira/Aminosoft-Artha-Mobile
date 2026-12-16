@@ -12,10 +12,23 @@ if (!fs.existsSync(sdkPath)) {
   process.exit(1)
 }
 
+function resolveGradleJavaHome() {
+  const candidates = [
+    process.env.ARTHA_MOBILE_JAVA_HOME,
+    '/usr/lib/jvm/java-21-openjdk-amd64',
+    '/usr/lib/jvm/java-1.21.0-openjdk-amd64',
+    '/usr/lib/jvm/java-17-openjdk-amd64',
+    process.env.JAVA_HOME
+  ].filter(Boolean)
+  return candidates.find(dir => fs.existsSync(path.join(dir, 'bin', 'java')))
+}
+
+const javaHome = resolveGradleJavaHome()
 const env = {
   ...process.env,
   ANDROID_HOME: sdkPath,
-  ANDROID_SDK_ROOT: sdkPath
+  ANDROID_SDK_ROOT: sdkPath,
+  ...(javaHome ? { JAVA_HOME: javaHome, PATH: `${path.join(javaHome, 'bin')}${path.delimiter}${process.env.PATH || ''}` } : {})
 }
 
 execFileSync(process.execPath, [path.join(rootDir, 'scripts', 'prepare-config.mjs'), variant === 'release' ? 'prod' : (fs.existsSync(path.join(rootDir, 'config', 'production.json')) ? 'prod' : 'dev')], {
