@@ -69,6 +69,7 @@ const androidDir = path.join(rootDir, 'android')
 if (!fs.existsSync(androidDir)) {
   execFileSync('npx', ['cap', 'add', 'android'], { cwd: rootDir, env, stdio: 'inherit' })
 }
+execFileSync(process.execPath, [path.join(rootDir, 'scripts', 'sync-android-icons.mjs')], { cwd: rootDir, env, stdio: 'inherit' })
 execFileSync('npx', ['cap', 'sync', 'android'], { cwd: rootDir, env, stdio: 'inherit' })
 
 const gradleWrapper = path.join(androidDir, process.platform === 'win32' ? 'gradlew.bat' : 'gradlew')

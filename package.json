@@ -11,7 +11,8 @@
     "prepare:prod": "node scripts/prepare-config.mjs prod",
     "prepare:dev": "node scripts/prepare-config.mjs dev",
     "cap:add:android": "npx cap add android",
-    "cap:sync": "npx cap sync android",
+    "sync:icons": "node scripts/sync-android-icons.mjs",
+    "cap:sync": "node scripts/sync-android-icons.mjs && npx cap sync android",
     "dev:sync": "node scripts/prepare-config.mjs dev && npx cap sync android",
     "build:apk:debug": "node scripts/build-apk.mjs debug",
     "build:apk:release": "node scripts/build-apk.mjs release"
